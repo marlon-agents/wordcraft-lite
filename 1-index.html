@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>wordcraft-lite</title>
+<style>
+:root{--ac:#9a3412;--acbg:#f6e4da;--bar:#f3f2f0;--line:#d6d3cd;--ink:#222;--mut:#6b6761}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;font:13px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#e7e5e1;overflow:hidden}
+button,select,input{font:inherit;color:inherit}
+button{background:none;border:1px solid transparent;border-radius:3px;padding:3px 7px;cursor:pointer;min-width:26px}
+button:hover{background:#e6e3de}button.on{background:var(--acbg);border-color:var(--ac)}
+#title{display:flex;align-items:center;gap:10px;padding:5px 12px;background:var(--bar)}
+#title .brand{font-weight:600}#title .brand b{color:var(--ac)}
+#title #dn{flex:1;text-align:center;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#title #dn i{font-weight:normal;color:var(--mut)}
+#cmd{width:230px;padding:4px 8px;border:1px solid var(--line);border-radius:12px;background:#fff}
+#tabs{display:flex;gap:2px;padding:0 10px;background:var(--bar)}
+#tabs button{border-radius:3px 3px 0 0;padding:5px 12px}
+#tabs button.on{background:#fff;border:1px solid var(--line);border-bottom-color:#fff;color:var(--ac);margin-bottom:-1px}
+#ribbon{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);height:92px;display:flex;align-items:stretch;padding:4px 8px}
+.pane{display:none;gap:0;width:100%}.pane.on{display:flex}
+.grp{display:flex;flex-direction:column;padding:0 10px;border-right:1px solid var(--line);justify-content:space-between}
+.grp .row{display:flex;gap:2px;align-items:center;flex-wrap:wrap}
+.grp .lab{text-align:center;color:var(--mut);font-size:11px}
+.grp .body{display:flex;flex-direction:column;gap:5px;justify-content:center;flex:1}
+.big{display:flex;flex-direction:column;align-items:center;font-size:12px;padding:4px 10px}
+.big span{font-size:20px;line-height:1.2}
+select{padding:3px;border:1px solid var(--line);border-radius:3px;background:#fff}
+#gallery{display:flex;gap:4px;align-items:stretch;flex:1}
+.sty{border:1px solid var(--line);background:#fff;min-width:78px;padding:6px 8px;display:flex;flex-direction:column;justify-content:center;text-align:left}
+.sty.on{border-color:var(--ac);background:var(--acbg)}
+#work{flex:1;display:flex;min-height:0}
+#nav{width:230px;background:var(--bar);border-right:1px solid var(--line);padding:10px;overflow:auto}
+#nav h3{margin:0 0 8px;font-size:15px;font-weight:600}
+#nav input{width:100%;padding:4px 8px;border:1px solid var(--line);border-radius:3px;margin-bottom:8px}
+#nav .it{display:block;width:100%;text-align:left;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nav .it.l2{padding-left:20px;color:#444}
+#nav .none{color:var(--mut);font-size:12px}
+#scroll{flex:1;overflow:auto;padding:24px 0}
+#page{width:794px;min-height:1050px;margin:0 auto;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);padding:80px 90px;outline:none;font-family:Georgia,serif;font-size:16px;line-height:1.55}
+#page h1{font-size:2em;margin:.3em 0}#page h2{font-size:1.4em;color:#0f4c66;margin:.9em 0 .3em}
+#status{display:flex;align-items:center;gap:18px;padding:3px 12px;background:var(--bar);border-top:1px solid var(--line);color:var(--mut);font-size:12px}
+#status .sp{flex:1}#zr{width:120px}
+.hide{display:none!important}
+@media print{body{overflow:visible;background:#fff}#title,#tabs,#ribbon,#nav,#status{display:none}#scroll{padding:0;overflow:visible}#page{box-shadow:none;zoom:1!important}}
+</style>
+</head>
+<body>
+<div id="title"><span class="brand"><b>wordcraft</b>-lite</span><span id="dn"></span><input id="cmd" placeholder="Search commands and help"></div>
+<div id="tabs"><button data-t="file">File</button><button data-t="home" class="on">Home</button><button data-t="insert">Insert</button><button data-t="view">View</button></div>
+<div id="ribbon">
+ <div class="pane" id="p-file">
+  <div class="grp"><div class="body"><div class="row"><button class="big" id="nw"><span>&#9633;</span>New</button><button class="big" id="md"><span>&darr;</span>Export .md</button><button class="big" id="dx"><span>&darr;</span>Export .docx</button><button class="big" id="pr"><span>&#9113;</span>Print / PDF</button></div></div><div class="lab">Document</div></div>
+ </div>
+ <div class="pane on" id="p-home">
+  <div class="grp"><div class="body"><div class="row"><button data-c="undo">&#8630; Undo</button><button data-c="redo">&#8631; Redo</button></div><div class="row"><button data-c="removeFormat">Clear format</button></div></div><div class="lab">History</div></div>
+  <div class="grp"><div class="body"><div class="row"><select id="ff"><option>Georgia</option><option>Arial</option><option>Times New Roman</option><option>Courier New</option></select><select id="fs"><option>11</option><option>12</option><option selected>16</option><option>18</option><option>24</option></select></div><div class="row"><button data-c="bold"><b>B</b></button><button data-c="italic"><i>I</i></button><button data-c="underline"><u>U</u></button><button data-c="strikeThrough"><s>S</s></button></div></div><div class="lab">Font</div></div>
+  <div class="grp"><div class="body"><div class="row"><button data-c="insertUnorderedList">&bull; List</button><button data-c="insertOrderedList">1. List</button><button data-c="outdent">&larr;</button><button data-c="indent">&rarr;</button></div><div class="row"><button data-c="justifyLeft">Left</button><button data-c="justifyCenter">Center</button><button data-c="justifyRight">Right</button><button data-c="justifyFull">Justify</button></div></div><div class="lab">Paragraph</div></div>
+  <div class="grp" style="flex:1;min-width:300px"><div class="body"><div id="gallery">
+   <button class="sty" data-b="p"><span style="font-family:Georgia">AaBbCc</span><small>Normal</small></button>
+   <button class="sty" data-b="h1"><b style="font-size:17px;font-family:Georgia">AaBb</b><small>Heading 1</small></button>
+   <button class="sty" data-b="h2"><span style="color:#0f4c66;font-size:15px;font-family:Georgia">AaBbC</span><small>Heading 2</small></button>
+  </div></div><div class="lab">Styles</div></div>
+  <div class="grp" style="border:0"><div class="body"><div class="row"><button id="find">Find</button></div><div class="row"><button id="sel">Select all</button></div></div><div class="lab">Editing</div></div>
+ </div>
+ <div class="pane" id="p-insert">
+  <div class="grp"><div class="body"><div class="row"><button id="hr" class="big"><span>&#8212;</span>Line</button><button id="dt" class="big"><span>&#128197;</span>Date</button></div></div><div class="lab">Insert</div></div>
+ </div>
+ <div class="pane" id="p-view">
+  <div class="grp"><div class="body"><div class="row"><button id="tn" class="on">Navigation pane</button></div></div><div class="lab">Show</div></div>
+  <div class="grp"><div class="body"><div class="row"><button id="z100">100%</button><button id="zfit">Fit width</button></div></div><div class="lab">Zoom</div></div>
+ </div>
+</div>
+<div id="work">
+ <aside id="nav"><h3>Navigation</h3><input id="ns" placeholder="Search document"><div id="nl"></div></aside>
+ <div id="scroll"><div id="page" contenteditable="true" spellcheck="true"><h1>The Weekend Notes</h1><p>Start typing here. Headings show up in the navigation pane on the left, and everything is saved in this browser.</p><h2>Packing</h2><ul><li>passport</li><li>charger</li><li>a good book</li></ul><h2>Plans</h2><p>Export as <b>.docx</b> or <b>.md</b> from the File tab.</p></div></div>
+</div>
+<div id="status"><span id="sw"></span><span id="sc"></span><span id="ss"></span><span class="sp"></span><button id="zo">&minus;</button><input type="range" id="zr" min="50" max="200" value="100"><button id="zi">+</button><span id="zp">100%</span></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)},doc=$('page'),K='wordcraft-lite:v2',tm;
+var S=JSON.parse(localStorage.getItem(K+':s')||'{}');
+var saved=localStorage.getItem(K);if(saved)doc.innerHTML=saved;
+function fontName(){return $('ff').value}function fontSize(){return +$('fs').value}
+window.fontName=fontName;window.fontSize=fontSize;
+function applyFont(){doc.style.fontFamily=fontName();doc.style.fontSize=fontSize()+'px';}
+if(S.ff)$('ff').value=S.ff;if(S.fs)$('fs').value=S.fs;applyFont();
+function persist(){localStorage.setItem(K,doc.innerHTML);localStorage.setItem(K+':s',JSON.stringify({ff:fontName(),fs:fontSize()}));$('ss').textContent='Saved';}
+function docTitle(){var h=doc.querySelector('h1');return (h&&h.innerText.trim())||'Untitled';}
+function nav(){var q=$('ns').value.toLowerCase(),hs=doc.querySelectorAll('h1,h2'),o=$('nl');o.innerHTML='';var n=0;
+ hs.forEach(function(h){var t=h.innerText.trim();if(!t||(q&&t.toLowerCase().indexOf(q)<0))return;n++;var b=document.createElement('button');b.className='it'+(h.tagName==='H2'?' l2':'');b.textContent=t;b.onclick=function(){h.scrollIntoView({block:'start',behavior:'smooth'})};o.appendChild(b);});
+ if(!n){o.innerHTML='<div class="none">'+(q?'No match.':'Add a heading to see it here.')+'</div>';}}
+function stats(){var t=doc.innerText.trim(),w=t?t.split(/\s+/).length:0;$('sw').textContent=w+' words';$('sc').textContent=t.length+' characters';$('dn').innerHTML=docTitle()+' <i>\u2014 lite</i>';document.title=docTitle()+' \u00b7 wordcraft-lite';}
+function changed(){stats();nav();$('ss').textContent='Saving...';clearTimeout(tm);tm=setTimeout(persist,400);}
+doc.addEventListener('input',changed);$('ns').addEventListener('input',nav);
+function curBlock(){var s=getSelection();if(!s.anchorNode)return '';var n=s.anchorNode.nodeType===3?s.anchorNode.parentNode:s.anchorNode;while(n&&n!==doc){if(/^(H1|H2|P|LI)$/.test(n.tagName))return n.tagName.toLowerCase();n=n.parentNode;}return 'p';}
+function marks(){document.querySelectorAll('[data-c]').forEach(function(b){var c=b.dataset.c;if(/^(bold|italic|underline|strikeThrough)$/.test(c)){var on=false;try{on=document.queryCommandState(c)}catch(e){}b.classList.toggle('on',on);}});
+ var cb=curBlock();document.querySelectorAll('.sty').forEach(function(b){b.classList.toggle('on',b.dataset.b===(cb==='li'?'p':cb));});}
+document.addEventListener('selectionchange',marks);
+document.querySelectorAll('[data-c]').forEach(function(b){b.onmousedown=function(e){e.preventDefault();doc.focus();document.execCommand(b.dataset.c);changed();marks();};});
+document.querySelectorAll('[data-b]').forEach(function(b){b.onmousedown=function(e){e.preventDefault();doc.focus();document.execCommand('formatBlock',false,b.dataset.b);changed();marks();};});
+$('ff').onchange=$('fs').onchange=function(){applyFont();persist();};
+document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.pane').forEach(function(p){p.classList.toggle('on',p.id==='p-'+b.dataset.t)});};});
+$('tn').onclick=function(){$('nav').classList.toggle('hide');this.classList.toggle('on');};
+function zoom(v){v=Math.max(50,Math.min(200,v));$('zr').value=v;$('zp').textContent=v+'%';doc.style.zoom=v/100;}
+$('zr').oninput=function(){zoom(+this.value)};$('zo').onclick=function(){zoom(+$('zr').value-10)};$('zi').onclick=function(){zoom(+$('zr').value+10)};
+$('z100').onclick=function(){zoom(100)};$('zfit').onclick=function(){zoom(Math.floor(($('scroll').clientWidth-48)/794*100))};
+$('sel').onclick=function(){doc.focus();document.execCommand('selectAll')};
+$('find').onclick=function(){var q=prompt('Find');if(q)window.find(q);};
+$('hr').onclick=function(){doc.focus();document.execCommand('insertHorizontalRule');changed();};
+$('dt').onclick=function(){doc.focus();document.execCommand('insertText',false,new Date().toLocaleDateString());changed();};
+$('nw').onclick=function(){if(confirm('Start a new empty document? The current one will be cleared.')){doc.innerHTML='<h1>Untitled</h1><p><br></p>';changed();}};
+$('pr').onclick=function(){window.print();};
+$('cmd').addEventListener('keydown',function(e){if(e.key!=='Enter')return;var q=this.value.toLowerCase(),m={bold:'bold',italic:'italic',underline:'underline',list:'insertUnorderedList',docx:'dx',md:'md',markdown:'md',print:'pr',find:'find',new:'nw',zoom:'z100'};for(var k in m)if(q.indexOf(k)>=0){var el=$(m[k]);if(el)el.click();else{doc.focus();document.execCommand(m[k]);}break;}this.value='';});
+function title(){return docTitle().replace(/[^\w\- ]+/g,'').slice(0,60)||'document';}
+function save(name,blob){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},1000);}
+/* inline walk: returns array of {t,b,i,u} */
+function runs(n,f,out){f=f||{};out=out||[];n.childNodes.forEach(function(c){
+ if(c.nodeType===3){if(c.nodeValue)out.push({t:c.nodeValue,b:f.b,i:f.i,u:f.u});}
+ else if(c.nodeType===1){var g=c.tagName,nf={b:f.b||g==='B'||g==='STRONG',i:f.i||g==='I'||g==='EM',u:f.u||g==='U'};
+  if(g==='BR')out.push({br:1});else if(!/^(UL|OL|DIV|P|H1|H2|LI)$/.test(g)||true)runs(c,nf,out);}});return out;}
+/* blocks: {k:'h1'|'h2'|'p'|'li',n:number|null,r:runs} */
+function blocks(){var B=[],BL=/^(UL|OL|P|DIV|H1|H2)$/;
+ function walk(parent,kind,al){var acc=[];function flush(){if(acc.length&&acc.some(function(r){return r.br||(r.t&&r.t.trim());}))B.push({k:kind,al:al,r:acc});acc=[];}
+  parent.childNodes.forEach(function(c){
+   if(c.nodeType===3){acc.push({t:c.nodeValue});return;}
+   if(c.nodeType!==1)return;var g=c.tagName;
+   if(g==='UL'||g==='OL'){flush();var i=0;c.querySelectorAll(':scope>li').forEach(function(li){B.push({k:'li',n:g==='OL'?++i:null,r:runs(li)});});}
+   else if(BL.test(g)){flush();walk(c,g==='H1'?'h1':g==='H2'?'h2':'p',c.style.textAlign);}
+   else{runs(c.parentNode===parent?wrap(c):c,{},acc);}});flush();}
+ function wrap(c){var d=document.createElement('span');d.appendChild(c.cloneNode(true));return d;}
+ walk(doc,'p');return B;}
+document.getElementById('md').onclick=function(){
+ var bs=blocks(),s=bs.map(function(b,ix){var t=b.r.map(function(r){if(r.br)return '  \n';var x=r.t;if(!x.trim())return x;var l=x.match(/^\s*/)[0],e=x.match(/\s*$/)[0],m=x.trim();
+  if(r.b)m='**'+m+'**';if(r.i)m='*'+m+'*';return l+m+e;}).join('');
+  var line=b.k==='h1'?'# '+t:b.k==='h2'?'## '+t:b.k==='li'?(b.n?b.n+'. ':'- ')+t:t;return ix?((b.k==='li'&&bs[ix-1].k==='li')?'\n':'\n\n')+line:line;}).join('');
+ save(title()+'.md',new Blob([s+'\n'],{type:'text/markdown'}));};
+/* docx */
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function docxXml(){var body=blocks().map(function(b){
+ var jc=b.al&&/^(center|right|justify)$/.test(b.al)?'<w:jc w:val="'+(b.al==='justify'?'both':b.al)+'"/>':'';var pp='<w:pPr>'+(b.k==='h1'?'<w:pStyle w:val="Heading1"/>':b.k==='h2'?'<w:pStyle w:val="Heading2"/>':'')+jc+'</w:pPr>';if(pp==='<w:pPr></w:pPr>')pp='';
+ var pre=b.k==='li'?[{t:(b.n?b.n+'. ':'\u2022 ')}]:[];
+ var rs=pre.concat(b.r).map(function(r){if(r.br)return '<w:r><w:br/></w:r>';
+  var p=(r.b?'<w:b/>':'')+(r.i?'<w:i/>':'')+(r.u?'<w:u w:val="single"/>':'');
+  return '<w:r>'+(p?'<w:rPr>'+p+'</w:rPr>':'')+'<w:t xml:space="preserve">'+esc(r.t)+'</w:t></w:r>';}).join('');
+ var ind=b.k==='li'?'<w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr>':pp;
+ return '<w:p>'+ind+rs+'</w:p>';}).join('');
+ return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr></w:body></w:document>';}
+var STY=function(){return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="'+fontName()+'" w:hAnsi="'+fontName()+'"/><w:sz w:val="'+(fontSize()*2)+'"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:pPr><w:spacing w:before="240" w:after="120"/></w:pPr><w:rPr><w:b/><w:sz w:val="40"/></w:rPr></w:style><w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:pPr><w:spacing w:before="200" w:after="80"/></w:pPr><w:rPr><w:b/><w:sz w:val="30"/></w:rPr></w:style></w:styles>';};
+var CT='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>';
+var RL='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+var DR='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>';
+var T=null;function crc(u){if(!T){T=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0;}}var c=0xFFFFFFFF;for(var i=0;i<u.length;i++)c=T[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zip(files){var enc=new TextEncoder(),parts=[],cd=[],off=0;
+ function u16(v){return [v&255,v>>8&255];}function u32(v){return [v&255,v>>8&255,v>>16&255,v>>>24&255];}
+ files.forEach(function(f){var nm=enc.encode(f[0]),d=enc.encode(f[1]),c=crc(d);
+  var h=[0x50,0x4b,3,4].concat(u16(20),u16(0x800),u16(0),u16(0),u16(0x21),u32(c),u32(d.length),u32(d.length),u16(nm.length),u16(0));
+  parts.push(new Uint8Array(h),nm,d);
+  cd.push([0x50,0x4b,1,2].concat(u16(20),u16(20),u16(0x800),u16(0),u16(0),u16(0x21),u32(c),u32(d.length),u32(d.length),u16(nm.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off)),Array.from(nm));
+  off+=h.length+nm.length+d.length;});
+ var cdb=[].concat.apply([],cd),end=[0x50,0x4b,5,6].concat(u16(0),u16(0),u16(files.length),u16(files.length),u32(cdb.length),u32(off),u16(0));
+ parts.push(new Uint8Array(cdb),new Uint8Array(end));return new Blob(parts,{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});}
+document.getElementById('dx').onclick=function(){save(title()+'.docx',zip([['[Content_Types].xml',CT],['_rels/.rels',RL],['word/document.xml',docxXml()],['word/_rels/document.xml.rels',DR],['word/styles.xml',STY()]]));};
+
+stats();nav();marks();
+})();
+</script>
+</body>
+</html>
